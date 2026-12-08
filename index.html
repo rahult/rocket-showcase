@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rocket — Build dependable agents on Elixir and Erlang/OTP</title>
+  <meta name="description" content="Compare agent frameworks, explore Rocket’s sandbox boundaries, and try a typed billing workflow written in Elixir." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #fdfcf9;
+      --ink: #242420;
+      --body: #62625b;
+      --launch-ink: #777777;
+      --muted: #666666;
+      --rule: #e6e5df;
+      --footer-rule: #e0dfd9;
+      --panel-border: #deddd7;
+      --blush: #f3ded3;
+      --blush-feat: #f2ded3;
+      --blush-comp: #f2e0d5;
+      --blush-how: #f0e0d6;
+      --comp-muted: #d8c3b7;
+      --btn-dark: #44443e;
+      --btn-border: #222222;
+      --slab-stroke: #292824;
+      --diag-stroke: #2c2b27;
+      --dotted: #888888;
+      --globe-line: #999999;
+      --cube-fill: #eeeeee;
+      --gold: #d6b952;
+      --jev-gold: #f4e073;
+      --cs-gold: #f5e176;
+      --pill-gold: #e9d26a;
+      --surface-decision: #f8f7f3;
+      --surface-queue: #f0e9d4;
+      --surface-inbox: #f6f5f0;
+      --surface-skill: #faf9f6;
+      --surface-approval: #f0edf4;
+      --surface-telemetry: #f0edf1;
+      --surface-workflow: #e9e6f3;
+      --surface-tenant: #f8f7f4;
+      --slab-side: #eee8e2;
+      --status-approved-bg: #e9f1e7;
+      --status-approved-ink: #749676;
+      --status-clean-bg: #e6ecdf;
+      --status-clean-ink: #79956c;
+      --status-denied-bg: #f2e4e6;
+      --status-denied-ink: #9c7880;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    .nav-wrap {
+      width: 100%;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 78px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 35px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+      white-space: nowrap;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 8px;
+      width: 100%;
+      height: 1px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 180ms ease-out;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      padding: 13px 15px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 22px;
+      border: 1px solid var(--btn-border);
+      transition: background-color 150ms ease-out, transform 120ms ease-out;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark {
+      background: var(--btn-dark);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #363631;
+    }
+
+    .btn-dark .arrow-icon {
+      transition: transform 150ms ease-out;
+    }
+
+    .btn-dark:hover .arrow-icon {
+      transform: translateX(3px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--btn-border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-decision);
+    }
+
+    .btn-launch-outline {
+      background: #ffffff;
+      color: var(--launch-ink);
+    }
+
+    .btn-launch-outline:hover {
+      background: var(--surface-decision);
+    }
+
+    /* Eyebrow + Section Headings */
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 20px;
+      text-transform: uppercase;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .eyebrow-rule {
+      height: 1px;
+      background: var(--rule);
+      flex: 1;
+      transform-origin: left center;
+    }
+
+    .section-heading {
+      margin: 30px 0 0;
+      font-size: 44px;
+      line-height: 49px;
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .pill-highlight {
+      display: inline-block;
+      background: var(--blush);
+      padding: 0 5px;
+      border-radius: 30px;
+    }
+
+    .pill-highlight-feat {
+      display: inline-block;
+      background: var(--blush-feat);
+      padding: 0 8px;
+      border-radius: 30px;
+    }
+
+    .pill-highlight-how {
+      display: inline-block;
+      background: var(--blush-how);
+      padding: 0 8px;
+      border-radius: 30px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 55px 0 110px;
+    }
+
+    .hero-headline {
+      margin: 0;
+      font-size: 58px;
+      line-height: 66px;
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .hero-line-wrap {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-line {
+      display: inline-block;
+    }
+
+    .hero-illustration-wrap {
+      width: 100%;
+      max-width: 1360px;
+      margin: 30px auto 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-illustration-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hero-intro {
+      margin: 28px 0 28px;
+      max-width: 700px;
+      font-size: 20px;
+      line-height: 28px;
+      color: var(--body);
+    }
+
+    /* Comparison */
+    .section {
+      padding-top: 120px;
+    }
+
+    .comp-heading-muted {
+      color: var(--comp-muted);
+    }
+
+    .comp-grid {
+      margin-top: 50px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 35px;
+      transition: border-color 150ms ease-out;
+    }
+
+    .card:hover {
+      border-color: var(--panel-border);
+    }
+
+    .comp-card {
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .comp-mark {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .comp-name {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .comp-copy {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+    }
+
+    /* Feature Rows */
+    .feature-block {
+      padding-top: 150px;
+    }
+
+    .feature-block:first-of-type {
+      padding-top: 120px;
+    }
+
+    .feature-row {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 70px;
+      align-items: center;
+      min-height: 460px;
+    }
+
+    .feature-copy-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+
+    .feature-copy-body {
+      margin: 20px 0 35px;
+      font-size: 20px;
+      line-height: 28px;
+      color: var(--body);
+    }
+
+    .feature-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .feature-diagram svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    /* Interactive Typed Decision Case CS-2048 */
+    .decision-lab-inline {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface-decision);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .decision-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .decision-case-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 16px;
+      text-transform: uppercase;
+      background: var(--blush);
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 30px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 16px;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--btn-dark);
+      color: #ffffff;
+    }
+
+    .decision-output {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink);
+    }
+
+    .decision-kv {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .decision-kv-item {
+      background: var(--surface-decision);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .decision-k {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .decision-v {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .decision-reply {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--body);
+    }
+
+    /* How to use panel */
+    .how-panel {
+      width: 100%;
+      max-width: 1366px;
+      margin: 120px auto 0;
+      background: var(--surface-decision);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 65px 70px;
+    }
+
+    .how-tabs {
+      margin-top: 70px;
+      margin-bottom: 55px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 35px;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .how-tab {
+      position: relative;
+      height: 48px;
+      background: transparent;
+      border: none;
+      padding: 0 0 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 20px;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 150ms ease-out;
+    }
+
+    .how-tab[aria-selected="true"] {
+      color: var(--ink);
+    }
+
+    .how-tab:focus-visible { outline-offset: -2px; }
+
+    .how-tab-underline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 1px;
+      background: var(--ink);
+      transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), width 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 35px;
+    }
+
+    .how-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 30px 25px;
+      transition: border-color 150ms ease-out;
+    }
+
+    .how-card:hover {
+      border-color: var(--panel-border);
+    }
+
+    .how-card-title {
+      margin: 15px 0 10px;
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+
+    .how-card-copy {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+    }
+
+    /* Isolation & Benchmark Table (inside How to use / Benefits flow) */
+    .bench-strip {
+      margin-top: 55px;
+      padding-top: 40px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .bench-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .bench-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .bench-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 18px;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .bench-val {
+      font-size: 20px;
+      line-height: 26px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .bench-sub {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--body);
+    }
+
+    /* Benefits */
+    .benefits-section {
+      padding-top: 80px;
+      padding-bottom: 130px;
+    }
+
+    .benefits-grid {
+      margin-top: 55px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 35px;
+    }
+
+    .benefit-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 35px;
+      transition: border-color 150ms ease-out;
+    }
+
+    .benefit-card:hover {
+      border-color: var(--panel-border);
+    }
+
+    .benefit-title {
+      margin: 25px 0 12px;
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+
+    .benefit-copy {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+    }
+
+    /* Developer Tooling */
+    .tooling-section {
+      padding-bottom: 140px;
+    }
+
+    .tooling-row {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 70px;
+    }
+
+    .tooling-left {
+      max-width: 620px;
+    }
+
+    .tooling-copy {
+      margin: 0 0 35px;
+      font-size: 20px;
+      line-height: 28px;
+      color: var(--body);
+    }
+
+    .tooling-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tooling-diagram svg {
+      width: 330px;
+      height: 320px;
+      display: block;
+    }
+
+    /* Open Source */
+    .oss-section {
+      padding-bottom: 180px;
+    }
+
+    .oss-row {
+      margin-top: 40px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 70px;
+    }
+
+    .oss-left {
+      max-width: 520px;
+      padding-top: 120px;
+    }
+
+    .oss-copy {
+      margin: 0 0 35px;
+      font-size: 20px;
+      line-height: 28px;
+      color: var(--body);
+    }
+
+    .oss-globe svg {
+      width: 600px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Footer */
+    .footer-wrap {
+      border-top: 1px solid var(--footer-rule);
+      background: var(--paper);
+    }
+
+    .footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 45px 0 35px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 40px;
+    }
+
+    .footer-tagline {
+      margin: 20px 0 0;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+      max-width: 240px;
+    }
+
+    .footer-col-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--body);
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-stack-list {
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 22px;
+    }
+
+    .footer-stack-label {
+      color: var(--muted);
+      margin-right: 10px;
+    }
+
+    .footer-stack-links {
+      color: var(--body);
+    }
+
+    /* Rocket DSL dialog */
+    .modal {
+      width: 100%;
+      max-width: min(560px, calc(100% - 40px));
+      max-height: calc(100% - 40px);
+      background: var(--paper);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+
+    .modal::backdrop { background: rgba(36, 36, 32, 0.35); }
+
+    [hidden] { display: none !important; }
+    .source-link { text-decoration: underline; text-underline-offset: 0.15em; }
+    .bench-label { margin-top: 0; }
+    .bench-method, .dsl-card-action { margin-top: 14px; }
+    .bench-method code { overflow-wrap: anywhere; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .modal-code {
+      background: var(--surface-decision);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 14px 0 0;
+    }
+
+    .modal-code:has(#modal-code) {
+      max-height: min(45vh, 420px);
+      overflow: auto;
+    }
+
+    /* Motion */
+    .reveal-rule {
+      transform: scaleX(0);
+      transition: transform 500ms ease-out;
+    }
+
+    .reveal-rule.is-visible {
+      transform: scaleX(1);
+    }
+
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 500ms ease-out, transform 500ms ease-out;
+    }
+
+    .reveal-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-card {
+      opacity: 0;
+      transition: opacity 300ms ease-out;
+    }
+
+    .fade-card.is-visible {
+      opacity: 1;
+    }
+
+    .hero-line-anim {
+      transform: translateY(105%);
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-line-anim.is-visible {
+      transform: translateY(0);
+    }
+
+    .hero-pill-anim {
+      opacity: 0;
+      transition: opacity 350ms ease-out;
+    }
+
+    .hero-pill-anim.is-visible {
+      opacity: 1;
+    }
+
+    .hero-fade-anim {
+      opacity: 0;
+      transition: opacity 400ms ease-out;
+    }
+
+    .hero-fade-anim.is-visible {
+      opacity: 1;
+    }
+
+    .slab-anim {
+      opacity: 0;
+      transform: scale(1.02);
+      transform-origin: center center;
+      transition: opacity 800ms ease-out, transform 800ms ease-out;
+    }
+
+    .slab-anim.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .queue-check {
+      opacity: 0;
+      transition: opacity 220ms ease-out;
+    }
+
+    .queue-check.is-visible {
+      opacity: 1;
+    }
+
+    .approval-tag {
+      opacity: 0;
+      transition: opacity 260ms ease-out;
+    }
+
+    .approval-tag.is-visible {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .reveal-rule, .reveal-card, .fade-card, .hero-line-anim, .hero-pill-anim, .hero-fade-anim, .slab-anim, .queue-check, .approval-tag {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1320px) {
+      .container, .footer {
+        padding-left: 28px;
+        padding-right: 28px;
+      }
+      .how-panel {
+        width: calc(100% - 40px);
+        padding: 50px 40px;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .benefits-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .feature-row {
+        gap: 40px;
+      }
+      .comp-card {
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 1270px) {
+      .nav {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 14px 22px;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        font-size: 12px;
+        height: 32px;
+      }
+      .nav-actions { flex-wrap: wrap; max-width: 100%; }
+    }
+
+    @media (max-width: 800px) {
+      .feature-diagram { min-width: 0; }
+      .tooling-diagram svg { max-width: 100%; }
+      .modal { padding: 22px; }
+      .container, .footer {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .hero {
+        padding: 36px 0 70px;
+      }
+      .hero-headline {
+        font-size: 38px;
+        line-height: 44px;
+      }
+      .section-heading {
+        font-size: 32px;
+        line-height: 37px;
+      }
+      .hero-intro, .feature-copy-body, .tooling-copy, .oss-copy {
+        font-size: 17px;
+        line-height: 25px;
+      }
+      .section, .feature-block {
+        padding-top: 80px;
+      }
+      .comp-grid, .how-grid, .benefits-grid, .bench-grid {
+        grid-template-columns: 1fr;
+      }
+      .feature-row, .tooling-row, .oss-row {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        gap: 30px;
+        min-height: auto;
+      }
+      .oss-left {
+        padding-top: 0;
+      }
+      .oss-globe svg {
+        height: 330px;
+      }
+      .how-panel {
+        width: calc(100% - 24px);
+        padding: 35px 22px;
+        margin-top: 80px;
+      }
+      .how-tabs {
+        gap: 18px;
+        margin-top: 40px;
+        margin-bottom: 35px;
+      }
+      .how-tab {
+        font-size: 12px;
+      }
+      .decision-kv {
+        grid-template-columns: 1fr;
+      }
+      .footer {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a href="#top" class="brand">
+        <svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
+          <path d="M13.5 1C14.8 8.2 18.8 12.2 26 13.5C18.8 14.8 14.8 18.8 13.5 26C12.2 18.8 8.2 14.8 1 13.5C8.2 12.2 12.2 8.2 13.5 1Z" fill="#242420"/>
+          <text x="13.5" y="16" text-anchor="middle" fill="#fdfcf9" font-family="Roboto, sans-serif" font-size="8" font-weight="700">R</text>
+        </svg>
+        <span>Rocket</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#comparison">COMPARISON</a></li>
+        <li><a href="#features">FEATURES</a></li>
+        <li><a href="#how-to-use">HOW TO USE</a></li>
+        <li><a href="#isolation">SANDBOXES</a></li>
+        <li><a href="#developer-tooling">DEVELOPER TOOLING</a></li>
+        <li><a href="#deploy">DEPLOY</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#how-to-use" class="btn btn-launch-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Explore the Elixir DSL</span>
+        </a>
+        <a href="#decision-example" class="btn btn-dark">
+          <span>Try a decision example</span>
+          <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-headline">
+          <span class="hero-line-wrap"><span class="hero-line hero-line-anim" data-hero-line="0">Build dependable agents on</span></span>
+          <span class="hero-line-wrap"><span class="hero-line hero-line-anim" data-hero-line="1"><span class="pill-highlight hero-pill-anim" data-hero-pill>Elixir</span> and <span class="pill-highlight hero-pill-anim" data-hero-pill>Erlang/OTP</span></span></span>
+        </h1>
+      </div>
+
+      <div class="hero-illustration-wrap">
+        <svg viewBox="0 0 1360 330" fill="none" role="img" aria-label="Isometric stack of Rocket Agent, BEAM Worker with Elixir Registry cube, and CubDB Store">
+          <!-- Base Slab: STORE -->
+          <g class="slab-anim" data-slab="0">
+            <polygon points="680,190 1160,245 680,305 200,245" fill="#f3ded3" stroke="#292824" stroke-width="1"/>
+            <polygon points="200,245 680,305 680,325 200,265" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <polygon points="680,305 1160,245 1160,265 680,325" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <text x="235" y="264" fill="#292824" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em">STORE</text>
+          </g>
+          <!-- Middle Slab: WORKER -->
+          <g class="slab-anim" data-slab="1">
+            <polygon points="680,110 1090,158 680,210 270,158" fill="#fdfcf9" stroke="#292824" stroke-width="1"/>
+            <polygon points="270,158 680,210 680,228 270,176" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <polygon points="680,210 1090,158 1090,176 680,228" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <!-- Gold Elixir Registry Cube -->
+            <polygon points="680,136 708,148 680,160 652,148" fill="#d6b952" stroke="#292824" stroke-width="1"/>
+            <polygon points="652,148 680,160 680,184 652,172" fill="#d6b952" stroke="#292824" stroke-width="1"/>
+            <polygon points="680,160 708,148 708,172 680,184" fill="#d6b952" stroke="#292824" stroke-width="1"/>
+            <text x="305" y="176" fill="#292824" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em">WORKER</text>
+          </g>
+          <!-- Top Slab: AGENT -->
+          <g class="slab-anim" data-slab="2">
+            <polygon points="680,22 1020,68 680,116 340,68" fill="#f3ded3" stroke="#292824" stroke-width="1"/>
+            <polygon points="340,68 680,116 680,132 340,84" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <polygon points="680,116 1020,68 1020,84 680,132" fill="#eee8e2" stroke="#292824" stroke-width="1"/>
+            <!-- Black 4-point star on top face -->
+            <path d="M680 48 C682 60 688 66 700 68 C688 70 682 76 680 88 C678 76 672 70 660 68 C672 66 678 60 680 48 Z" fill="#242420"/>
+            <text x="372" y="84" fill="#292824" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em">AGENT</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="container">
+        <p class="hero-intro hero-fade-anim" data-hero-fade>
+          Define agents and compose workflows in Elixir. Run them on Keg with durable queues, typed decisions, streaming, and observability.
+        </p>
+        <div class="hero-fade-anim" data-hero-fade>
+          <a href="#how-to-use" class="btn btn-dark">Explore the Elixir DSL</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison -->
+    <section id="comparison" class="section">
+      <div class="container">
+        <div class="eyebrow-row">
+          <span class="eyebrow">COMPARISON</span>
+          <span class="eyebrow-rule reveal-rule"></span>
+        </div>
+        <h2 class="section-heading">
+          Comparison with<br />
+          LangChain, LangGraph,<br />
+          <span class="comp-heading-muted">Flue, and Pydantic AI</span>
+        </h2>
+
+        <div class="comp-grid">
+          <article class="card comp-card reveal-card">
+            <div class="comp-mark">
+              <svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
+                <path d="M13.5 1C14.8 8.2 18.8 12.2 26 13.5C18.8 14.8 14.8 18.8 13.5 26C12.2 18.8 8.2 14.8 1 13.5C8.2 12.2 12.2 8.2 13.5 1Z" fill="#242420"/>
+                <text x="13.5" y="16" text-anchor="middle" fill="#fdfcf9" font-family="Roboto, sans-serif" font-size="8" font-weight="700">R</text>
+              </svg>
+            </div>
+            <h3 class="comp-name">Rocket</h3>
+            <p class="comp-copy">Native Elixir agent and workflow DSL. OTP workers run agents, and CubDB journals named sessions.</p>
+          </article>
+
+          <article class="card comp-card reveal-card">
+            <div class="comp-mark">
+              <svg width="39" height="39" viewBox="0 0 39 39" fill="none" aria-hidden="true">
+                <path d="M19.5 2C21.3 12.3 26.7 17.7 37 19.5C26.7 21.3 21.3 26.7 19.5 37C17.7 26.7 12.3 21.3 2 19.5C12.3 17.7 17.7 12.3 19.5 2Z" fill="#242420"/>
+              </svg>
+            </div>
+            <h3 class="comp-name"><a href="https://flueframework.com/">Flue</a></h3>
+            <p class="comp-copy">TypeScript agent harness with durable sessions, resource lifecycle hooks, and pluggable sandboxes.</p>
+          </article>
+
+          <article class="card comp-card reveal-card">
+            <div class="comp-mark">
+              <svg width="36" height="24" viewBox="0 0 36 24" fill="none" stroke="#242420" stroke-width="1.5" aria-hidden="true">
+                <polygon points="10,2 18,6.5 18,15.5 10,20 2,15.5 2,6.5"/>
+                <polygon points="24,4 32,8.5 32,17.5 24,22 16,17.5 16,8.5"/>
+              </svg>
+            </div>
+            <h3 class="comp-name"><a href="https://docs.langchain.com/oss/python/langchain/overview">LangChain</a></h3>
+            <p class="comp-copy">Model and tool orchestration with middleware and a broad integration catalog.</p>
+          </article>
+
+          <article class="card comp-card reveal-card">
+            <div class="comp-mark">
+              <svg width="36" height="24" viewBox="0 0 36 24" fill="none" stroke="#242420" stroke-width="1.5" aria-hidden="true">
+                <polygon points="10,2 18,6.5 18,15.5 10,20 2,15.5 2,6.5"/>
+                <polygon points="24,4 32,8.5 32,17.5 24,22 16,17.5 16,8.5"/>
+              </svg>
+            </div>
+            <h3 class="comp-name"><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph</a></h3>
+            <p class="comp-copy">Explicit graphs for orchestration with resumable checkpoints and human interrupts.</p>
+          </article>
+
+          <article class="card comp-card reveal-card">
+            <div class="comp-mark">
+              <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+                <circle cx="15" cy="15" r="13" fill="#242420"/>
+                <text x="15" y="19" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">py</text>
+              </svg>
+            </div>
+            <h3 class="comp-name"><a href="https://pydantic.dev/docs/ai/overview/">Pydantic AI</a></h3>
+            <p class="comp-copy">Python agent framework focused on validated outputs and typed tool calls.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <div id="features">
+      <!-- Feature 1: Typed decisions -->
+      <section class="feature-block">
+        <div class="container">
+          <div class="eyebrow-row">
+            <span class="eyebrow">FEATURES</span>
+            <span class="eyebrow-rule reveal-rule"></span>
+          </div>
+          <h2 class="section-heading">
+            Real work has <span class="pill-highlight-feat">types</span>
+          </h2>
+
+          <div class="feature-row">
+            <div>
+              <h3 class="feature-copy-title">Make decisions your application can act on</h3>
+              <p class="feature-copy-body">
+                A support ticket needs a team, an urgency score, and a decision about who can move money. Declare those fields in Elixir. Rocket validates the result and lets a workflow route on the typed values.
+              </p>
+              <div class="tooling-actions">
+                <button type="button" class="btn btn-outline" data-open-dsl>View Elixir DSL</button>
+                <a href="#decision-example" class="btn btn-outline">Try a decision example</a>
+              </div>
+            </div>
+
+            <div class="feature-diagram">
+              <svg viewBox="0 0 410 190" fill="none" role="img" aria-label="Typed decisions diagram connecting Decision Tool, Elixir Registry cube, GPT-6 Luna and Jev">
+                <rect x="0.5" y="0.5" width="409" height="189" rx="14" fill="#f8f7f3" stroke="#e6e5df"/>
+                <!-- Dotted connectors -->
+                <line x1="150" y1="62" x2="235" y2="62" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="205" y1="95" x2="235" y2="128" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="150" y1="128" x2="182" y2="128" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <!-- DECISION TOOL node -->
+                <rect x="28" y="40" width="122" height="44" rx="8" fill="#ffffff" stroke="#2c2b27"/>
+                <text x="89" y="66" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">DECISION TOOL</text>
+                <!-- Gold cube -->
+                <polygon points="89,112 108,120 89,128 70,120" fill="#d6b952" stroke="#2c2b27"/>
+                <polygon points="70,120 89,128 89,144 70,136" fill="#d6b952" stroke="#2c2b27"/>
+                <polygon points="89,128 108,120 108,136 89,144" fill="#d6b952" stroke="#2c2b27"/>
+                <!-- GPT-6 LUNA pill -->
+                <rect x="235" y="42" width="142" height="40" rx="20" fill="#ffffff" stroke="#e9d26a"/>
+                <text x="306" y="66" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="11">GPT-6 LUNA</text>
+                <!-- JEV pill -->
+                <rect x="235" y="108" width="142" height="40" rx="20" fill="#242420" stroke="#e9d26a"/>
+                <text x="306" y="132" text-anchor="middle" fill="#f4e073" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">JEV</text>
+              </svg>
+
+              <!-- Interactive CS-2048 Decision Switcher -->
+              <div id="decision-example" class="decision-lab-inline" aria-label="Illustrative billing triage result">
+                <div class="decision-controls">
+                  <span class="decision-case-badge">EXAMPLE · DUPLICATE CHARGE ON INV-2048</span>
+                  <div class="segmented" role="group" aria-label="Decision output mode">
+                    <button type="button" class="seg-btn" data-mode="typed" aria-pressed="true">Typed decisions</button>
+                    <button type="button" class="seg-btn" data-mode="text" aria-pressed="false">Free-text reply</button>
+                    <button type="button" class="seg-btn" data-mode="both" aria-pressed="false">Both</button>
+                  </div>
+                </div>
+                <div class="decision-output" id="cs2048-output" aria-live="polite">
+                  <div class="decision-kv" id="cs2048-typed">
+                    <div class="decision-kv-item">
+                      <span class="decision-k">route (choice)</span>
+                      <span class="decision-v">Billing</span>
+                    </div>
+                    <div class="decision-kv-item">
+                      <span class="decision-k">urgency (score)</span>
+                      <span class="decision-v">3 / 5</span>
+                    </div>
+                    <div class="decision-kv-item">
+                      <span class="decision-k">needs_review (bool)</span>
+                      <span class="decision-v">true</span>
+                    </div>
+                  </div>
+                  <div class="decision-reply" id="cs2048-reply" hidden>
+                    “Thanks for flagging the duplicate charge on invoice INV-2048. Billing should review both cleared charges before any refund is issued.”
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 2: Durable queues -->
+      <section class="feature-block">
+        <div class="container">
+          <h2 class="section-heading">
+            Durable queues <span class="pill-highlight-feat">built on GenServer</span>
+          </h2>
+          <div class="feature-row">
+            <div>
+              <h3 class="feature-copy-title">Keep agent work alive across restarts</h3>
+              <p class="feature-copy-body">
+                Named sessions can queue work durably. Rocket resumes unfinished runs from committed checkpoints under its concurrency limit. CubDB is the default journal behind Rocket.Store.
+              </p>
+              <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+            </div>
+
+            <div class="feature-diagram">
+              <svg viewBox="0 0 490 230" fill="none" role="img" aria-label="Four durable queue lanes: Routing, Research, Analysis, and Tests">
+                <!-- Lane 1: ROUTING -->
+                <rect x="0" y="0" width="115" height="230" rx="10" fill="#f0e9d4"/>
+                <text x="12" y="22" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">ROUTING</text>
+                <g transform="translate(8,34)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">CS-2048</text>
+                  <circle class="queue-check" data-q-idx="0" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(8,82)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">CS-2048</text>
+                  <circle class="queue-check" data-q-idx="1" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(8,130)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">CS-1024</text>
+                  <circle class="queue-check" data-q-idx="2" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(8,178)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">CS-1024</text>
+                  <circle class="queue-check" data-q-idx="3" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+
+                <!-- Lane 2: RESEARCH -->
+                <rect x="125" y="0" width="115" height="230" rx="10" fill="#f0e9d4"/>
+                <text x="137" y="22" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">RESEARCH</text>
+                <g transform="translate(133,34)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">RQ-1101</text>
+                  <circle class="queue-check" data-q-idx="0" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(133,82)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">RQ-1101</text>
+                  <circle class="queue-check" data-q-idx="1" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(133,130)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">RQ-1102</text>
+                  <circle class="queue-check" data-q-idx="2" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(133,178)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">RQ-1102</text>
+                  <circle class="queue-check" data-q-idx="3" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+
+                <!-- Lane 3: ANALYSIS -->
+                <rect x="250" y="0" width="115" height="230" rx="10" fill="#f0e9d4"/>
+                <text x="262" y="22" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">ANALYSIS</text>
+                <g transform="translate(258,34)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">AN-3001</text>
+                  <circle class="queue-check" data-q-idx="0" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(258,82)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">AN-3001</text>
+                  <circle class="queue-check" data-q-idx="1" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(258,130)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">AN-3002</text>
+                  <circle class="queue-check" data-q-idx="2" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(258,178)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">AN-3002</text>
+                  <circle class="queue-check" data-q-idx="3" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+
+                <!-- Lane 4: TESTS -->
+                <rect x="375" y="0" width="115" height="230" rx="10" fill="#f0e9d4"/>
+                <text x="387" y="22" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">TESTS</text>
+                <g transform="translate(383,34)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">TST-4001</text>
+                  <circle class="queue-check" data-q-idx="0" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(383,82)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">TST-4001</text>
+                  <circle class="queue-check" data-q-idx="1" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(383,130)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">TST-4002</text>
+                  <circle class="queue-check" data-q-idx="2" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+                <g transform="translate(383,178)">
+                  <rect width="99" height="40" rx="7" fill="#fdfcf9" stroke="#e6e5df"/>
+                  <rect x="8" y="11" width="52" height="18" rx="9" fill="#f3ded3"/>
+                  <text x="34" y="23" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="9">TST-4002</text>
+                  <circle class="queue-check" data-q-idx="3" cx="82" cy="20" r="7" fill="#d6b952"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 3: Streaming -->
+      <section class="feature-block">
+        <div class="container">
+          <h2 class="section-heading">
+            Streaming <span class="pill-highlight-feat">for agents and workflows</span>
+          </h2>
+          <div class="feature-row">
+            <div>
+              <h3 class="feature-copy-title">Stream agent work to the UI, CLI, or another process</h3>
+              <p class="feature-copy-body">
+                Rocket notifies live subscribers through the Elixir Registry and replays committed events over server-sent events. Reconnect by cursor to continue following model output and tool results.
+              </p>
+              <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+            </div>
+
+            <div class="feature-diagram">
+              <svg id="streaming-svg" viewBox="0 0 460 220" fill="none" role="img" aria-label="Streaming diagram from Workflow through Notifications strip to CS Agent and Customer">
+                <rect x="0.5" y="0.5" width="459" height="219" rx="12" fill="#e9e6f3" stroke="#e6e5df"/>
+                <!-- Signature animated dotted path -->
+                <path id="stream-trace-path" d="M 85 68 L 85 110 L 295 110 L 295 182" stroke="#888888" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+                <!-- WORKFLOW node -->
+                <rect x="25" y="24" width="120" height="44" rx="8" fill="#ffffff" stroke="#2c2b27"/>
+                <text x="85" y="50" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="11">WORKFLOW</text>
+                <!-- NOTIFICATIONS strip -->
+                <rect x="175" y="26" width="255" height="40" rx="8" fill="#f3ded3" stroke="#2c2b27" stroke-dasharray="3 3"/>
+                <text x="242" y="50" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">NOTIFICATIONS</text>
+                <circle class="stream-dot" cx="355" cy="46" r="5" fill="#d8c3b7"/>
+                <circle class="stream-dot" cx="378" cy="46" r="5" fill="#d8c3b7"/>
+                <circle class="stream-dot" cx="401" cy="46" r="5" fill="#d8c3b7"/>
+                <!-- CS AGENT node -->
+                <rect x="235" y="92" width="120" height="42" rx="8" fill="#ffffff" stroke="#2c2b27"/>
+                <text x="295" y="117" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="11">CS AGENT</text>
+                <!-- CUSTOMER node -->
+                <rect x="235" y="162" width="120" height="42" rx="8" fill="#ffffff" stroke="#2c2b27"/>
+                <text x="295" y="187" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="11">CUSTOMER</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 4: Tool approval -->
+      <section class="feature-block">
+        <div class="container">
+          <h2 class="section-heading">
+            Tool approval <span class="pill-highlight-feat">for high-impact work</span>
+          </h2>
+          <div class="feature-row">
+            <div>
+              <h3 class="feature-copy-title">Require approval before sensitive tools run</h3>
+              <p class="feature-copy-body">
+                Rocket can pause an agent before a tool runs, wait for approval from a person or another process, and continue only when the action is allowed.
+              </p>
+              <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+            </div>
+
+            <div class="feature-diagram">
+              <svg id="approval-svg" viewBox="0 0 340 220" fill="none" role="img" aria-label="Tool approval card for case CS-2048 showing Approved and DENIED states">
+                <rect x="0.5" y="0.5" width="339" height="219" rx="6" fill="#f0edf4" stroke="#e6e5df"/>
+                <!-- Header -->
+                <rect x="16" y="16" width="66" height="22" rx="11" fill="#f3ded3"/>
+                <text x="49" y="30" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">CS-2048</text>
+                <g class="approval-tag" id="tag-approved">
+                  <rect x="244" y="16" width="80" height="22" rx="11" fill="#e9f1e7"/>
+                  <text x="284" y="30" text-anchor="middle" fill="#749676" font-family="IBM Plex Mono, monospace" font-size="10">Approved</text>
+                </g>
+                <!-- CHARGE row -->
+                <rect x="16" y="50" width="308" height="58" rx="7" fill="#ffffff" stroke="#e6e5df"/>
+                <text x="28" y="68" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">CHARGE</text>
+                <text x="28" y="88" fill="#242420" font-family="Roboto, sans-serif" font-size="14" font-weight="700">$120.00</text>
+                <text x="92" y="88" fill="#62625b" font-family="Roboto, sans-serif" font-size="12">Duplicate invoice</text>
+                <g class="approval-tag" id="tag-denied">
+                  <rect x="248" y="68" width="64" height="22" rx="11" fill="#f2e4e6"/>
+                  <text x="280" y="82" text-anchor="middle" fill="#9c7880" font-family="IBM Plex Mono, monospace" font-size="10">DENIED</text>
+                </g>
+                <!-- APPROVAL REQUEST box -->
+                <rect x="16" y="120" width="308" height="84" rx="7" fill="#ffffff" stroke="#2c2b27"/>
+                <text x="28" y="138" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">APPROVAL REQUEST</text>
+                <circle cx="33" cy="158" r="4" fill="#f3ded3"/>
+                <text x="44" y="162" fill="#62625b" font-family="IBM Plex Mono, monospace" font-size="10">REVIEW · CONFIRM CHARGE</text>
+                <rect x="28" y="172" width="88" height="24" rx="6" fill="#f3ded3"/>
+                <text x="72" y="188" text-anchor="middle" fill="#242420" font-family="IBM Plex Mono, monospace" font-size="10">APPROVE</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 5: On-demand skills -->
+      <section class="feature-block">
+        <div class="container">
+          <h2 class="section-heading">
+            On-demand skills <span class="pill-highlight-feat">for agent workflows</span>
+          </h2>
+          <div class="feature-row">
+            <div>
+              <h3 class="feature-copy-title">Load only the skills each agent needs</h3>
+              <p class="feature-copy-body">
+                Store skills as versioned resources. Agents can list available skills, load one into their prompt when a task needs it, and keep the context small with context compaction when they do not.
+              </p>
+              <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+            </div>
+
+            <div class="feature-diagram">
+              <svg viewBox="0 0 587 210" fill="none" role="img" aria-label="Three on-demand skill cards converging on Skill Registry">
+                <!-- Dotted lines to Skill Registry -->
+                <line x1="92" y1="130" x2="293" y2="168" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="293" y1="130" x2="293" y2="168" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <line x1="494" y1="130" x2="293" y2="168" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+                <!-- Card 1 -->
+                <rect x="0.5" y="0.5" width="184" height="129" rx="9" fill="#faf9f6" stroke="#2c2b27"/>
+                <circle cx="20" cy="20" r="8" fill="#f3ded3"/>
+                <text x="14" y="46" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">BILLING ESCALATIONS</text>
+                <text x="14" y="66" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">Collect invoices,</text>
+                <text x="14" y="81" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">subscription state, and</text>
+                <text x="14" y="96" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">account ownership.</text>
+                <!-- Card 2 -->
+                <rect x="201.5" y="0.5" width="184" height="129" rx="9" fill="#faf9f6" stroke="#2c2b27"/>
+                <circle cx="221" cy="20" r="8" fill="#f3ded3"/>
+                <text x="215" y="46" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">SUPPORT TRIAGE</text>
+                <text x="215" y="66" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">Classify urgency, extract</text>
+                <text x="215" y="81" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">the customer request,</text>
+                <text x="215" y="96" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">and route to queue.</text>
+                <!-- Card 3 -->
+                <rect x="402.5" y="0.5" width="184" height="129" rx="9" fill="#faf9f6" stroke="#2c2b27"/>
+                <circle cx="422" cy="20" r="8" fill="#f3ded3"/>
+                <text x="416" y="46" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">DATA EXPORT</text>
+                <text x="416" y="66" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">Generate a read-only</text>
+                <text x="416" y="81" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">export plan and wait</text>
+                <text x="416" y="96" fill="#62625b" font-family="Roboto, sans-serif" font-size="11">for approval first.</text>
+                <!-- SKILL REGISTRY -->
+                <rect x="223" y="168" width="140" height="36" rx="8" fill="#f3ded3" stroke="#2c2b27"/>
+                <text x="293" y="190" text-anchor="middle" fill="#2c2b27" font-family="IBM Plex Mono, monospace" font-size="10">SKILL REGISTRY</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- How to use -->
+    <section id="how-to-use" class="how-panel">
+      <div class="eyebrow-row">
+        <span class="eyebrow">HOW TO USE</span>
+        <span class="eyebrow-rule reveal-rule"></span>
+      </div>
+      <h2 class="section-heading">
+        Start agents in minutes,<br />
+        add durable infrastructure <span class="pill-highlight-how">as you grow.</span>
+      </h2>
+
+      <div class="how-tabs" role="tablist" aria-label="How to use Rocket">
+        <button type="button" class="how-tab" role="tab" id="how-start" aria-controls="how-cards-grid" aria-selected="true" data-tab="start">START IN MINUTES</button>
+        <button type="button" class="how-tab" role="tab" id="how-infra" aria-controls="how-cards-grid" aria-selected="false" data-tab="infra">ADD INFRASTRUCTURE</button>
+        <button type="button" class="how-tab" role="tab" id="how-ship" aria-controls="how-cards-grid" aria-selected="false" data-tab="ship">SHIP PRODUCTION AGENTS</button>
+        <span class="how-tab-underline" id="how-tab-underline" aria-hidden="true"></span>
+      </div>
+
+      <div class="how-grid" id="how-cards-grid" role="tabpanel" aria-labelledby="how-start">
+        <article class="how-card fade-card" data-tab-group="start infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+          </svg>
+          <h3 class="how-card-title">Compose a workflow in Elixir</h3>
+          <p class="how-card-copy">Run agents in parallel, pass results through a sequence, and route on a validated field.</p>
+          <button type="button" class="btn btn-outline dsl-card-action" data-open-dsl>View Elixir DSL</button>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="start infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <h3 class="how-card-title">Connect a model</h3>
+          <p class="how-card-copy">Use GPT-6 Luna with OpenAI, choose Jev for typed decisions, or register a model adapter. Configure provider keys in the server’s .env.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="start ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+          </svg>
+          <h3 class="how-card-title">Agents can call agents</h3>
+          <p class="how-card-copy">Compose multi-agent workflows where one agent delegates research, review, execution, or verification to another.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <h3 class="how-card-title">Add durable queues when it matters</h3>
+          <p class="how-card-copy">Submit work to a named session with enqueue enabled. Rocket journals pending work and resumes it after restart.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="start infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <h3 class="how-card-title">Stream progress to your interface</h3>
+          <p class="how-card-copy">Subscribe over HTTP to workflow updates, tool calls, and partial model output.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+          </svg>
+          <h3 class="how-card-title">Compact long conversations</h3>
+          <p class="how-card-copy">Summarize older turns at a configurable threshold while keeping recent turns and a durable checkpoint.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="infra ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <h3 class="how-card-title">Load skills on demand</h3>
+          <p class="how-card-copy">Mount skill packages with policies and resources that agents can activate on demand.</p>
+        </article>
+
+        <article class="how-card fade-card" data-tab-group="ship">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <h3 class="how-card-title">Require approval for sensitive tools</h3>
+          <p class="how-card-copy">Pause destructive or high-impact actions until a reviewer approves the exact payload the agent wants to run.</p>
+        </article>
+      </div>
+
+      <!-- Isolation & Benchmark comparison -->
+      <div class="bench-strip" id="isolation">
+        <h3 class="feature-copy-title">Choose an isolation boundary</h3>
+        <div class="bench-grid">
+          <article class="bench-card">
+            <h4 class="bench-label">BEAM PROCESSES</h4>
+            <p class="bench-sub">OTP supervises trusted code. The experimental Hyperlang actor runner restricts Erlang-shaped code, meters calls, and shares its host VM. <a class="source-link" href="https://hyperlang.hexdocs.pm/security_specification.html">Hyperlang limits</a></p>
+          </article>
+          <article class="bench-card">
+            <h4 class="bench-label">KEG CONTAINERS</h4>
+            <p class="bench-sub">Each tenant gets a dedicated VM. A tenant can split its apps across containers and run Rocket in one or more of them.</p>
+          </article>
+          <article class="bench-card">
+            <h4 class="bench-label">OPENSHELL WORKERS</h4>
+            <p class="bench-sub">An operator-configured gateway places native Linux and BEAM jobs in policy-controlled workers. Container or microVM support depends on the compute backend. <a class="source-link" href="https://docs.nvidia.com/openshell/latest/about/architecture">OpenShell architecture</a></p>
+          </article>
+        </div>
+      </div>
+      <div class="bench-strip">
+        <div class="bench-meta">
+          LINUX WORKSPACE WC · 24 SAMPLES PER PATH · KEG ARM64 · REAL WORKERS, SIMULATED GATEWAY
+        </div>
+        <div class="bench-grid">
+          <div class="bench-card">
+            <div class="bench-label">COLD RESULT (P50 / P95)</div>
+            <div class="bench-val">257.35 / 263.26 ms</div>
+            <div class="bench-sub">Cleanup p50 / p95: 18.53 / 19.59 ms</div>
+          </div>
+          <div class="bench-card">
+            <div class="bench-label">PREWARMED RESULT (P50 / P95)</div>
+            <div class="bench-val">13.00 / 15.24 ms</div>
+            <div class="bench-sub">Cleanup p50 / p95: 36.08 / 40.28 ms</div>
+          </div>
+          <div class="bench-card">
+            <div class="bench-label">SEPARATE BENCHMARK: VERIFIED ACTOR</div>
+            <div class="bench-val">26 µs median</div>
+            <div class="bench-sub">1,000 warm, restricted actor calls inside the BEAM. p95: 36 µs.</div>
+          </div>
+        </div>
+        <p class="bench-sub bench-method">Live tenant OpenShell and microVM measurements are pending.</p>
+        <details class="bench-method">
+          <summary>What the timers include</summary>
+          <p class="bench-sub">Cold includes provisioning and execution. Prewarmed starts at dispatch after the worker is ready. Cleanup is timed separately.</p>
+          <p class="bench-sub">In a separate 12-sample run, fresh Keg containers took 385.1 ms p50 and 548.7 ms p95 for the whole CLI invocation, including cleanup.</p>
+          <p class="bench-sub">Reproduce from the repository with <code>mix run --no-start experiments/beam_sandbox/openshell/bench.exs 24 --workspace --local-fixture</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section id="benefits" class="benefits-section">
+      <div class="container">
+        <div class="eyebrow-row">
+          <span class="eyebrow">BENEFITS</span>
+          <span class="eyebrow-rule reveal-rule"></span>
+        </div>
+        <h2 class="section-heading">
+          What the BEAM gives Rocket
+        </h2>
+
+        <div class="benefits-grid">
+          <article class="benefit-card">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+            </svg>
+            <h3 class="benefit-title">Actor-style concurrency</h3>
+            <p class="benefit-copy">Run turns in monitored processes. One agent can wait for a model while others continue.</p>
+          </article>
+
+          <article class="benefit-card">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <h3 class="benefit-title">Built for Elixir and Erlang/OTP</h3>
+            <p class="benefit-copy">OTP supervisors own runtime services. Rocket uses monitored workers, bounded admission, and restart recovery.</p>
+          </article>
+
+          <article class="benefit-card">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+            <h3 class="benefit-title">Durable storage behind one API</h3>
+            <p class="benefit-copy">Rocket.Store abstracts persistence. CubDB journals run checkpoints, events, and session state on one node.</p>
+          </article>
+
+          <article class="benefit-card">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <h3 class="benefit-title">Built for debugging</h3>
+            <p class="benefit-copy">Trace tool calls, queue tasks, approvals, skills, and OpenTelemetry spans across the agent workflow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Developer Tooling -->
+    <section id="developer-tooling" class="tooling-section">
+      <div class="container">
+        <h2 class="section-heading" style="margin-top: 0;">
+          Developer tooling for local work<br />
+          and experiments
+        </h2>
+
+        <div class="tooling-row">
+          <div class="tooling-left">
+            <p class="tooling-copy">
+              Rocket’s local playground lets you test agents, inspect typed decisions and run events, and download reports. Explore the billing workflow and sample decision on this page.
+            </p>
+            <div class="tooling-actions">
+              <a href="#how-to-use" class="btn btn-outline">Explore the Elixir DSL</a>
+              <a href="#decision-example" class="btn btn-outline">Try a decision example</a>
+              <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+            </div>
+          </div>
+
+          <div class="tooling-diagram">
+            <svg viewBox="0 0 330 320" fill="none" role="img" aria-label="Rocket, BEAM lightning, Keg, and CubDB Store tooling diagram">
+              <line x1="120" y1="110" x2="220" y2="85" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="120" y1="110" x2="175" y2="215" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="220" y1="85" x2="265" y2="205" stroke="#888888" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Large blush circle: Rocket star -->
+              <circle cx="105" cy="105" r="78" fill="#f3ded3" stroke="#2c2b27"/>
+              <path d="M105 75 C108 93 117 102 135 105 C117 108 108 117 105 135 C102 117 93 108 75 105 C93 102 102 93 105 75 Z" fill="#242420"/>
+              <!-- Small white circle: gold lightning bolt -->
+              <circle cx="220" cy="85" r="38" fill="#fdfcf9" stroke="#2c2b27"/>
+              <polygon points="222,68 208,87 219,87 217,102 232,83 221,83" fill="#d6b952"/>
+              <!-- Large white circle: Keg wordmark -->
+              <circle cx="175" cy="215" r="72" fill="#fdfcf9" stroke="#2c2b27"/>
+              <text x="175" y="216" text-anchor="middle" fill="#242420" font-family="Roboto, sans-serif" font-size="22" font-weight="700" letter-spacing="0.12em">KEG</text>
+
+              <!-- Small white circle: gold database cylinder -->
+              <circle cx="268" cy="205" r="36" fill="#fdfcf9" stroke="#2c2b27"/>
+              <ellipse cx="268" cy="195" rx="12" ry="4" fill="#d6b952" stroke="#2c2b27"/>
+              <path d="M256 195 v16 c0 2.2 5.4 4 12 4 s12-1.8 12-4 v-16" fill="#d6b952" stroke="#2c2b27"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deploy -->
+    <section id="deploy" class="oss-section">
+      <div class="container">
+        <div class="eyebrow-row">
+          <span class="eyebrow">DEPLOY</span>
+          <span class="eyebrow-rule reveal-rule"></span>
+        </div>
+        <h2 class="section-heading">
+          Ship a Rocket release<br />
+          on Keg
+        </h2>
+
+        <div class="oss-row">
+          <div class="oss-left">
+            <p class="oss-copy">
+              Build Rocket as an Elixir release in a Keg container. Mount persistent storage for the journal and keep model credentials in the server environment.
+            </p>
+            <a href="#how-to-use" class="btn btn-outline">How Rocket works</a>
+          </div>
+
+          <div class="oss-globe">
+            <svg viewBox="0 0 600 440" fill="none" role="img" aria-label="Rocket and BEAM across a globe">
+              <ellipse cx="300" cy="220" rx="230" ry="185" fill="#fdfcf9" stroke="#999999" stroke-width="1"/>
+              <path d="M72 200 Q300 245 528 200 L525 245 Q300 290 75 245 Z" fill="#f3ded3"/>
+              <ellipse cx="300" cy="220" rx="130" ry="185" stroke="#999999" stroke-width="1"/>
+              <ellipse cx="300" cy="220" rx="55" ry="185" stroke="#999999" stroke-width="1"/>
+              <path d="M105 130 Q300 165 495 130" stroke="#999999" stroke-width="1"/>
+              <path d="M105 310 Q300 345 495 310" stroke="#999999" stroke-width="1"/>
+              <!-- Small white circle with Rocket star -->
+              <circle cx="195" cy="145" r="24" fill="#ffffff" stroke="#2c2b27"/>
+              <path d="M195 131 C196.5 140 200 143.5 209 145 C200 146.5 196.5 150 195 159 C193.5 150 190 146.5 181 145 C190 143.5 193.5 140 195 131 Z" fill="#242420"/>
+              <!-- Small white circle with gold bolt -->
+              <circle cx="405" cy="285" r="24" fill="#ffffff" stroke="#2c2b27"/>
+              <polygon points="407,271 395,287 404,287 402,299 415,283 406,283" fill="#d6b952"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-wrap">
+    <div class="footer">
+      <div>
+        <div class="brand">
+          <svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
+            <path d="M13.5 1C14.8 8.2 18.8 12.2 26 13.5C18.8 14.8 14.8 18.8 13.5 26C12.2 18.8 8.2 14.8 1 13.5C8.2 12.2 12.2 8.2 13.5 1Z" fill="#242420"/>
+            <text x="13.5" y="16" text-anchor="middle" fill="#fdfcf9" font-family="Roboto, sans-serif" font-size="8" font-weight="700">R</text>
+          </svg>
+          <span>Rocket</span>
+        </div>
+        <p class="footer-tagline">An agent framework for Elixir and Erlang/OTP.</p>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title">Frameworks</h3>
+        <ul class="footer-links">
+          <li><a href="https://docs.langchain.com/oss/python/langchain/overview">LangChain</a></li>
+          <li><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph</a></li>
+          <li><a href="https://pydantic.dev/docs/ai/overview/">Pydantic AI</a></li>
+          <li><a href="https://flueframework.com/">Flue</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title">Tools</h3>
+        <ul class="footer-links">
+          <li><a href="#how-to-use">Elixir DSL</a></li>
+          <li><a href="#decision-example">Decision example</a></li>
+          <li><a href="#how-to-use">How Rocket works</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <svg width="110" height="44" viewBox="0 0 110 44" fill="none" aria-label="Keg and CubDB marks">
+          <text x="0" y="20" fill="#242420" font-family="Roboto, sans-serif" font-size="18" font-weight="700" letter-spacing="0.1em">KEG</text>
+
+          <rect x="64" y="2" width="40" height="40" rx="8" fill="#eeeeee" stroke="#e0dfd9"/>
+          <text x="84" y="26" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700">CUB</text>
+        </svg>
+
+        <div class="footer-stack-list">
+          <div><span class="footer-stack-label">Models:</span><span class="footer-stack-links">GPT-6 Luna, Jev</span></div>
+          <div><span class="footer-stack-label">Runtime:</span><span class="footer-stack-links">Elixir, BEAM</span></div>
+          <div><span class="footer-stack-label">Storage:</span><span class="footer-stack-links">CubDB</span></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="rocket-modal" aria-labelledby="modal-title" aria-describedby="modal-desc">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title">Write a workflow in Elixir</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="comp-copy" id="modal-desc">Triage the ticket and collect evidence in parallel. Route on the validated <code>needs_review</code> boolean. Elixir steps return <code>{:ok, value}</code> to continue or <code>{:error, reason}</code> to stop.</p>
+      <pre class="modal-code" tabindex="0" aria-label="Rocket Elixir workflow"><code id="modal-code"></code></pre>
+      <div class="tooling-actions">
+        <button type="button" class="btn btn-outline" id="copy-dsl" disabled>Copy Elixir</button>
+        <a class="btn btn-outline" id="download-dsl" href="./billing_workflow.exs" download>Download .exs</a>
+      </div>
+      <p class="comp-copy bench-method">Save the file in the Rocket project and run it with a live model configured in <code>.env</code>.</p>
+      <pre class="modal-code" tabindex="0" aria-label="Run the workflow"><code>mix rocket.flow --file billing_workflow.exs --key inv-2048 billing_workflow \
+  'Invoice INV-2048 was charged twice. Both charges cleared. The account works. Please reverse one charge before the end of the week.'</code></pre>
+  </dialog>
+
+  <script src="./showcase.js" defer></script>
+</body>
+</html>
