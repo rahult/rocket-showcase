@@ -198,7 +198,7 @@
           try {
             var response = await fetch(download.href);
             if (!response.ok) throw new Error('Example unavailable');
-            code.textContent = await response.text();
+            highlightRocketDSL(code, await response.text());
             copy.disabled = false;
           } catch {
             code.textContent = 'Download the .exs file to view the workflow.';

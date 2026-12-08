@@ -1,0 +1,7 @@
+.rocket-dsl .tok-declaration { color: #9b3b3b; }
+.rocket-dsl .tok-action { color: #1f6a6c; }
+.rocket-dsl .tok-string { color: #3e682a; }
+.rocket-dsl .tok-comment { color: #63635c; }
+.rocket-dsl .tok-boolean { color: #285f8c; }
+.rocket-dsl .tok-number { color: #8a4f16; }
+.rocket-dsl .tok-punctuation { color: #595952; }

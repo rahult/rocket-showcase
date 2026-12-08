@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./dsl-highlight.css" />
   <style>
     :root {
       --paper: #fdfcf9;
@@ -1292,7 +1293,7 @@
                 A support ticket needs a team, an urgency score, and a decision about who can move money. Declare those fields in Elixir. Rocket validates the result and lets a workflow route on the typed values.
               </p>
               <div class="tooling-actions">
-                <button type="button" class="btn btn-outline" data-open-dsl>View Elixir DSL</button>
+                <button type="button" class="btn btn-outline" data-open-dsl>View Rocket DSL</button>
                 <a href="#decision-example" class="btn btn-outline">Try a decision example</a>
               </div>
             </div>
@@ -1654,7 +1655,7 @@
           </svg>
           <h3 class="how-card-title">Compose a workflow in Elixir</h3>
           <p class="how-card-copy">Run agents in parallel, pass results through a sequence, and route on a validated field.</p>
-          <button type="button" class="btn btn-outline dsl-card-action" data-open-dsl>View Elixir DSL</button>
+          <button type="button" class="btn btn-outline dsl-card-action" data-open-dsl>View Rocket DSL</button>
         </article>
 
         <article class="how-card fade-card" data-tab-group="start infra ship">
@@ -1961,7 +1962,7 @@
 
   <dialog class="modal" id="rocket-modal" aria-labelledby="modal-title" aria-describedby="modal-desc">
       <div class="modal-head">
-        <h2 class="modal-title" id="modal-title">Write a workflow in Elixir</h2>
+        <h2 class="modal-title" id="modal-title">Read a Rocket workflow</h2>
         <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1980,6 +1981,7 @@
   'Invoice INV-2048 was charged twice. Both charges cleared. The account works. Please reverse one charge before the end of the week.'</code></pre>
   </dialog>
 
+  <script src="./dsl-highlight.js" defer></script>
   <script src="./showcase.js" defer></script>
 </body>
 </html>
